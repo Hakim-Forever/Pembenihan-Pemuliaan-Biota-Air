@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembenihan & Pemuliaan Biota Air — Platform Edukasi untuk Jihan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== VARIABLES ===== */
+  :root {
+    --bg: #0a0f1a;
+    --bg2: #0e1628;
+    --bg3: #111e35;
+    --card: #0f1d35;
+    --border: #1a3060;
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --accent3: #f0c040;
+    --text: #e8f0fe;
+    --text2: #8ba8d0;
+    --text3: #4a6a98;
+    --code-bg: #060e1c;
+    --shadow: 0 8px 40px rgba(0,0,0,0.5);
+    --glow: 0 0 30px rgba(0,212,170,0.15);
+    --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  [data-theme="light"] {
+    --bg: #f0f4ff;
+    --bg2: #e8eeff;
+    --bg3: #dde6ff;
+    --card: #ffffff;
+    --border: #c5d3f0;
+    --accent: #007a63;
+    --accent2: #0055cc;
+    --accent3: #b07800;
+    --text: #0a1535;
+    --text2: #2a4a80;
+    --text3: #5570a0;
+    --code-bg: #1a2540;
+    --shadow: 0 8px 40px rgba(0,30,100,0.12);
+    --glow: 0 0 30px rgba(0,120,100,0.1);
+  }
+
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* ===== LOADING SCREEN ===== */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: #050c18;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  #loader.hide { opacity: 0; visibility: hidden; }
+  
+  .loader-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: #00d4aa;
+    letter-spacing: 0.05em;
+    text-align: center;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.3s ease forwards;
+  }
+  .loader-sub {
+    font-size: 0.85rem;
+    color: #4a6a98;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.6s ease forwards;
+  }
+  .loader-progress-wrap {
+    width: 260px;
+    height: 4px;
+    background: #1a3060;
+    border-radius: 99px;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeInUp 0.6s 0.8s ease forwards;
+  }
+  .loader-progress {
+    height: 100%;
+    background: linear-gradient(90deg, #00d4aa, #0099ff);
+    border-radius: 99px;
+    width: 0;
+    animation: loadBar 2.5s 1s ease forwards;
+  }
+  @keyframes loadBar { to { width: 100%; } }
+
+  /* Duck Animation */
+  .duck-scene {
+    width: 340px;
+    height: 120px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #0a1f3a 0%, #0d2a4a 50%, #0f3560 100%);
+    box-shadow: 0 0 40px rgba(0,100,200,0.3);
+  }
+  /* Water ripples */
+  .water {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    height: 45px;
+    background: linear-gradient(180deg, rgba(0,150,255,0.15) 0%, rgba(0,100,200,0.4) 100%);
+    border-radius: 60% 60% 0 0;
+  }
+  .water::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: -10%;
+    width: 120%;
+    height: 18px;
+    background: rgba(0,180,255,0.2);
+    border-radius: 50%;
+    animation: wave 1.8s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%,100% { transform: scaleX(1) translateY(0); }
+    50% { transform: scaleX(1.05) translateY(-4px); }
+  }
+  /* Stars */
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s ease-in-out infinite;
+  }
+  .star:nth-child(1) { width:2px;height:2px; top:8px;left:30px; animation-delay:0s; }
+  .star:nth-child(2) { width:1.5px;height:1.5px; top:15px;left:80px; animation-delay:0.5s; }
+  .star:nth-child(3) { width:2px;height:2px; top:5px;left:150px; animation-delay:1s; }
+  .star:nth-child(4) { width:1px;height:1px; top:20px;left:200px; animation-delay:0.3s; }
+  .star:nth-child(5) { width:2px;height:2px; top:10px;left:270px; animation-delay:0.8s; }
+  @keyframes twinkle {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.2; transform:scale(0.5); }
+  }
+
+  /* Duck SVG */
+  .duck {
+    position: absolute;
+    bottom: 28px;
+    left: -80px;
+    animation: duckRun 3s 0.5s linear infinite;
+    transform-origin: center bottom;
+  }
+  @keyframes duckRun {
+    0% { left: -80px; }
+    100% { left: 360px; }
+  }
+  .duck svg { width: 64px; height: 64px; }
+
+  /* Fish SVG */
+  .fish {
+    position: absolute;
+    animation: fishSwim 2.8s 0.8s linear infinite;
+  }
+  .fish:nth-of-type(1) {
+    bottom: 15px;
+    left: 360px;
+    animation-duration: 2.8s;
+    animation-delay: 0.5s;
+  }
+  .fish:nth-of-type(2) {
+    bottom: 20px;
+    left: 360px;
+    animation-duration: 3.2s;
+    animation-delay: 1.2s;
+  }
+  @keyframes fishSwim {
+    0% { left: 360px; }
+    100% { left: -60px; }
+  }
+  .fish svg { width: 44px; height: 28px; }
+
+  /* Bubbles */
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(100,200,255,0.3);
+    border: 1px solid rgba(100,200,255,0.5);
+    animation: rise 3s ease-in infinite;
+  }
+  .bubble:nth-child(1) { width:8px;height:8px; bottom:35px;left:60px; animation-delay:0s; }
+  .bubble:nth-child(2) { width:5px;height:5px; bottom:35px;left:160px; animation-delay:1s; }
+  .bubble:nth-child(3) { width:6px;height:6px; bottom:35px;left:260px; animation-delay:2s; }
+  @keyframes rise {
+    0% { transform: translateY(0); opacity:1; }
+    100% { transform: translateY(-60px); opacity:0; }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity:0; transform: translateY(12px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  /* ===== BACKGROUND TEXTURE ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 15% 20%, rgba(0,100,255,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(0,212,170,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,15,26,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    gap: 12px;
+  }
+  [data-theme="light"] nav { background: rgba(240,244,255,0.9); }
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--accent);
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .nav-brand span { color: var(--text2); font-size: 0.8rem; font-family: 'DM Sans', sans-serif; display: block; font-weight: 400; }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .theme-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; gap: 6px;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .theme-btn:hover { background: var(--border); }
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 200;
+    width: 0%;
+    transition: width 0.1s;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 80px 24px 60px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.8rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #e8f0fe 0%, #00d4aa 50%, #0099ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  [data-theme="light"] .hero h1 {
+    background: linear-gradient(135deg, #0a1535 0%, #007a63 50%, #0055cc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 1.05rem;
+    color: var(--text2);
+    max-width: 640px;
+    margin: 0 auto 36px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== TOC ===== */
+  .toc-wrapper {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .toc-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+  }
+  .toc-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: var(--glow);
+  }
+  .toc-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(0,212,170,0.1);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .toc-text {
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* ===== MAIN LAYOUT ===== */
+  .content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== SECTION ===== */
+  .section {
+    margin-bottom: 72px;
+    scroll-margin-top: 80px;
+  }
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-top: 4px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .section-title .highlight { color: var(--accent); }
+  .subsection { margin-bottom: 40px; scroll-margin-top: 80px; }
+  .subsection-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    padding-left: 14px;
+    border-left: 3px solid var(--accent2);
+    line-height: 1.3;
+  }
+  .sub-sub-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent3);
+    margin: 24px 0 12px;
+  }
+
+  /* ===== PROSE ===== */
+  p { color: var(--text2); margin-bottom: 14px; font-size: 0.95rem; }
+  strong { color: var(--text); font-weight: 600; }
+  em { color: var(--accent3); font-style: italic; }
+
+  /* ===== DEFINITION CARD ===== */
+  .def-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .def-card .def-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .def-card p { margin: 0; font-size: 0.93rem; }
+
+  /* ===== INFO BOXES ===== */
+  .info-box {
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    font-size: 0.88rem;
+    border: 1px solid;
+  }
+  .info-box.blue { background: rgba(0,153,255,0.07); border-color: rgba(0,153,255,0.25); color: var(--text2); }
+  .info-box.green { background: rgba(0,212,170,0.07); border-color: rgba(0,212,170,0.25); color: var(--text2); }
+  .info-box.amber { background: rgba(240,192,64,0.07); border-color: rgba(240,192,64,0.25); color: var(--text2); }
+  .info-box.red { background: rgba(255,80,80,0.07); border-color: rgba(255,80,80,0.25); color: var(--text2); }
+  .info-box .box-title { font-weight: 700; margin-bottom: 8px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .info-box.blue .box-title { color: var(--accent2); }
+  .info-box.green .box-title { color: var(--accent); }
+  .info-box.amber .box-title { color: var(--accent3); }
+  .info-box.red .box-title { color: #ff6060; }
+  .info-box ul { padding-left: 18px; }
+  .info-box li { margin-bottom: 4px; }
+
+  /* ===== CRITICAL PERIOD WARNING ===== */
+  .critical-warning {
+    background: linear-gradient(135deg, rgba(255,40,40,0.1), rgba(255,80,0,0.08));
+    border: 2px solid rgba(255,60,60,0.4);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .critical-warning::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,60,60,0.05));
+    animation: pulse-bg 2s ease-in-out infinite;
+  }
+  @keyframes pulse-bg {
+    0%,100% { opacity:0.5; }
+    50% { opacity:1; }
+  }
+  .critical-title { color: #ff6060; font-weight: 700; font-size: 1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .critical-warning p { color: var(--text2); position: relative; z-index: 1; }
+  .checklist { list-style: none; padding: 0; margin-top: 12px; }
+  .checklist li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    background: rgba(0,212,170,0.06);
+    border: 1px solid rgba(0,212,170,0.15);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 0.88rem;
+    color: var(--text2);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .checklist li:hover { background: rgba(0,212,170,0.12); }
+  .checklist li.checked { color: var(--accent); text-decoration: line-through; }
+  .checklist li .check-icon { color: var(--text3); font-size: 1rem; transition: var(--transition); }
+  .checklist li.checked .check-icon { color: var(--accent); }
+
+  /* ===== CODE / FLOW BLOCKS ===== */
+  .flow-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: #8ab4dc;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .flow-block .flow-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: block;
+    white-space: normal;
+  }
+  .flow-arrow { color: #00d4aa; }
+  .flow-key { color: #f0c040; }
+  .flow-val { color: #80c8ff; }
+  .flow-ok { color: #00ff90; }
+  .flow-fail { color: #ff6060; }
+  .flow-comment { color: #4a7a9b; }
+
+  /* ===== TABLES ===== */
+  .table-wrap {
+    overflow-x: auto;
+    margin-bottom: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    min-width: 500px;
+  }
+  thead tr { background: var(--bg3); }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  tbody tr { border-top: 1px solid var(--border); transition: background 0.2s; }
+  tbody tr:hover { background: rgba(0,212,170,0.04); }
+  tbody td { padding: 11px 16px; color: var(--text2); line-height: 1.5; }
+  tbody td:first-child { color: var(--text); font-weight: 500; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .badge-green { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+  .badge-blue { background: rgba(0,153,255,0.15); color: var(--accent2); border: 1px solid rgba(0,153,255,0.3); }
+  .badge-amber { background: rgba(240,192,64,0.15); color: var(--accent3); border: 1px solid rgba(240,192,64,0.3); }
+
+  /* ===== VISUAL TREE ===== */
+  .tree-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.9;
+    color: #8ab4dc;
+    overflow-x: auto;
+    margin-bottom: 20px;
+    white-space: pre;
+  }
+  .tree-box .tree-root { color: var(--accent); font-weight: 700; }
+  .tree-box .tree-branch { color: var(--text3); }
+  .tree-box .tree-leaf { color: #80c8ff; }
+  .tree-box .tree-special { color: var(--accent3); }
+
+  /* ===== REFERENCE TABLE STYLED ===== */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .ref-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+  }
+  .ref-cat {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent3);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .ref-card p { margin: 0; color: var(--text2); line-height: 1.5; font-size: 0.8rem; }
+
+  /* ===== PILL TAGS ===== */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .tag {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 0.76rem;
+    font-weight: 500;
+  }
+
+  /* ===== FORMULA BOX ===== */
+  .formula {
+    background: var(--code-bg);
+    border: 1px solid rgba(240,192,64,0.3);
+    border-left: 4px solid var(--accent3);
+    border-radius: 0 10px 10px 0;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.88rem;
+    color: var(--accent3);
+    margin: 16px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  .formula .formula-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  /* ===== COMPARISON ===== */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .compare-card h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-card.problem h4 { color: #ff6060; }
+  .compare-card.solution h4 { color: var(--accent); }
+  .compare-card ul { padding-left: 16px; list-style: none; }
+  .compare-card li { color: var(--text2); font-size: 0.83rem; margin-bottom: 6px; padding-left: 16px; position: relative; }
+  .compare-card li::before { content: '→'; position: absolute; left: 0; }
+  .compare-card.problem li::before { content: '✗'; color: #ff6060; }
+  .compare-card.solution li::before { content: '✓'; color: var(--accent); }
+
+  /* ===== DIVIDER ===== */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 48px 0;
+  }
+
+  /* ===== SCROLL TOP ===== */
+  #scrollTop {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 50%;
+    width: 42px; height: 42px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: var(--transition);
+    z-index: 99;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #scrollTop.show { opacity: 1; }
+  #scrollTop:hover { transform: scale(1.1); }
+
+  /* ===== HPG DIAGRAM ===== */
+  .hpg-diagram {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin: 20px 0;
+  }
+  .hpg-chain {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .hpg-node {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 24px;
+    width: 100%;
+    max-width: 460px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: default;
+    position: relative;
+  }
+  .hpg-node:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  .hpg-node .node-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .hpg-node .node-hormone {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 99px;
+    display: inline-block;
+    margin-top: 6px;
+  }
+  .hpg-node.h1 .node-hormone { background: rgba(0,153,255,0.15); color: var(--accent2); border: 1px solid rgba(0,153,255,0.3); }
+  .hpg-node.h2 .node-hormone { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+  .hpg-node.h3 .node-hormone { background: rgba(240,192,64,0.15); color: var(--accent3); border: 1px solid rgba(240,192,64,0.3); }
+  .hpg-arrow-down {
+    width: 2px;
+    height: 32px;
+    background: linear-gradient(180deg, var(--accent2), var(--accent));
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .hpg-arrow-down::after {
+    content: '▼';
+    position: absolute;
+    bottom: -4px;
+    font-size: 0.65rem;
+    color: var(--accent);
+  }
+  .node-sub { font-size: 0.75rem; color: var(--text3); margin-top: 4px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .hero { padding: 60px 20px 40px; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .flow-block { font-size: 0.7rem; padding: 14px 16px; }
+    nav { padding: 0 16px; }
+    .content { padding: 0 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-title">🐟 Pembenihan & Pemuliaan Biota Air</div>
+  <div class="duck-scene">
+    <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+    <!-- Duck chasing fish -->
+    <div class="duck">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Body -->
+        <ellipse cx="32" cy="42" rx="20" ry="14" fill="#F5C842"/>
+        <!-- Wing -->
+        <ellipse cx="30" cy="43" rx="13" ry="8" fill="#E8B030" transform="rotate(-10 30 43)"/>
+        <!-- Head -->
+        <circle cx="50" cy="30" r="10" fill="#F5C842"/>
+        <!-- Eye -->
+        <circle cx="53" cy="28" r="2" fill="#1a1a1a"/>
+        <circle cx="53.5" cy="27.5" r="0.7" fill="white"/>
+        <!-- Beak -->
+        <ellipse cx="60" cy="31" rx="5" ry="3" fill="#FF8C00" transform="rotate(-10 60 31)"/>
+        <!-- Beak line -->
+        <line x1="57" y1="31" x2="63" y2="30" stroke="#d07000" stroke-width="1"/>
+        <!-- Feet animated -->
+        <rect x="22" y="54" width="6" height="3" rx="1.5" fill="#FF8C00" style="transform-origin:22px 54px; animation: leftFoot 0.4s ease-in-out infinite alternate;"/>
+        <rect x="30" y="54" width="6" height="3" rx="1.5" fill="#FF8C00" style="transform-origin:36px 54px; animation: rightFoot 0.4s ease-in-out infinite alternate;"/>
+        <!-- Neck -->
+        <path d="M42 36 Q46 32 50 33" stroke="#F5C842" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <!-- Fish 1 -->
+    <div class="fish">
+      <svg viewBox="0 0 44 28" fill="none">
+        <ellipse cx="20" cy="14" rx="16" ry="9" fill="#00C8FF"/>
+        <polygon points="36,14 44,6 44,22" fill="#0080cc"/>
+        <circle cx="10" cy="11" r="2" fill="#003a60"/>
+        <circle cx="10.6" cy="10.4" r="0.7" fill="white"/>
+        <path d="M12 16 Q16 20 22 18" stroke="#0080aa" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <!-- Fish 2 smaller -->
+    <div class="fish">
+      <svg viewBox="0 0 36 22" fill="none">
+        <ellipse cx="16" cy="11" rx="12" ry="7" fill="#FF8040"/>
+        <polygon points="28,11 36,5 36,17" fill="#cc5020"/>
+        <circle cx="8" cy="9" r="1.5" fill="#3a1000"/>
+        <circle cx="8.5" cy="8.5" r="0.5" fill="white"/>
+      </svg>
+    </div>
+    <div class="water"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+  </div>
+  <div class="loader-sub">Memuat materi pembelajaran...</div>
+  <div class="loader-progress-wrap"><div class="loader-progress"></div></div>
+</div>
+
+<style>
+@keyframes leftFoot { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@keyframes rightFoot { from { transform: rotate(20deg); } to { transform: rotate(-20deg); } }
+</style>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-brand">
+    🐟 BiotaEdu
+    <span>Platform Edukasi untuk Jihan</span>
+  </div>
+  <div class="nav-right">
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">☀️ Mode Terang</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">📘 Materi Akuakultur Lengkap</div>
+  <h1>Pembenihan &amp; Pemuliaan<br>Biota Air</h1>
+  <p>Dari HPG Axis, Manajemen Broodstock, Induksi Hormonal, hingga Manipulasi Kromosom — semua dijelaskan dengan bahasa yang mudah dipahami.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">Bab</div></div>
+    <div class="stat"><div class="stat-num">40+</div><div class="stat-label">Diagram & Tabel</div></div>
+    <div class="stat"><div class="stat-num">25+</div><div class="stat-label">Referensi Ilmiah</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Ilmu</div></div>
+  </div>
+</header>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc-wrapper">
+  <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);margin-bottom:14px;">Daftar Isi</div>
+  <div class="toc-grid">
+    <a href="#bab1" class="toc-item"><span class="toc-num">BAB 1</span><span class="toc-text">Breeding & Pemijahan</span></a>
+    <a href="#bab2" class="toc-item"><span class="toc-num">BAB 2</span><span class="toc-text">Broodstock — Manajemen Induk</span></a>
+    <a href="#bab3" class="toc-item"><span class="toc-num">BAB 3</span><span class="toc-text">Kematangan Gonad</span></a>
+    <a href="#bab4" class="toc-item"><span class="toc-num">BAB 4</span><span class="toc-text">Induksi Hormonal</span></a>
+    <a href="#bab5" class="toc-item"><span class="toc-num">BAB 5</span><span class="toc-text">Ovaprim — Hormon Andalan</span></a>
+    <a href="#bab6" class="toc-item"><span class="toc-num">BAB 6</span><span class="toc-text">hCG (Human Chorionic Gonadotropin)</span></a>
+    <a href="#bab7" class="toc-item"><span class="toc-num">BAB 7</span><span class="toc-text">Genetika Ikan & Seleksi Induk</span></a>
+    <a href="#bab8" class="toc-item"><span class="toc-num">BAB 8</span><span class="toc-text">Manipulasi Kromosom</span></a>
+    <a href="#bab9" class="toc-item"><span class="toc-num">BAB 9</span><span class="toc-text">Manajemen Telur</span></a>
+    <a href="#bab10" class="toc-item"><span class="toc-num">BAB 10</span><span class="toc-text">Manajemen Larva</span></a>
+    <a href="#ringkasan" class="toc-item"><span class="toc-num">★</span><span class="toc-text">Ringkasan Master & Referensi</span></a>
+  </div>
+</div>
+
+<!-- ===== CONTENT ===== -->
+<main class="content">
+
+<!-- ============================================================ -->
+<!-- BAB 1 -->
+<!-- ============================================================ -->
+<section class="section" id="bab1">
+  <div class="section-header">
+    <span class="section-num">BAB 01</span>
+    <h2 class="section-title">Breeding <span class="highlight">(Pemijahan)</span><br>— Fondasi Pembenihan</h2>
+  </div>
+
+  <div class="subsection" id="s1-1">
+    <div class="subsection-title">1.1 Definisi &amp; Klasifikasi Breeding</div>
+
+    <div class="def-card">
+      <div class="def-label">🔬 Definisi Ilmiah</div>
+      <p><strong>Breeding</strong> (<em>pemijahan</em>) dalam akuakultur adalah serangkaian proses biologis dan teknis yang melibatkan seleksi, persiapan, dan manipulasi induk jantan dan betina untuk menghasilkan gamet (sel telur dan sperma) berkualitas tinggi, memfasilitasi fertilisasi, dan mengoptimalkan kelangsungan hidup zigot hingga larva.</p>
+    </div>
+
+    <div class="info-box blue">
+      <div class="box-title">💡 Penjelasan Awam</div>
+      <p>Breeding itu ibarat "mengatur kencan" antara ikan jantan dan betina agar berhasil kawin dan menghasilkan telur yang sehat. Di alam, ikan kawin sendiri. Di budidaya, manusia membantu prosesnya agar lebih terkontrol, cepat, dan hasilnya banyak.</p>
+    </div>
+
+    <div class="sub-sub-title">Klasifikasi Sistem Breeding</div>
+    <div class="flow-block"><span class="flow-title">SISTEM BREEDING AKUAKULTUR</span><span class="flow-key">NATURAL SPAWNING</span> (Pemijahan Alami)
+  ├── <span class="flow-val">In situ</span>: di kolam/tambak tanpa intervensi
+  ├── <span class="flow-val">Substrat spawning</span>: telur menempel pada substrat
+  └── <span class="flow-val">Mouthbrooding</span>: telur diinkubasi di mulut induk
+
+<span class="flow-key">SEMI-ARTIFICIAL SPAWNING</span>
+  ├── Hormonal induction + natural fertilization
+  └── Spawning channeled (kolam pemijahan terkontrol)
+
+<span class="flow-key">ARTIFICIAL SPAWNING</span> (Pemijahan Buatan)
+  ├── <span class="flow-val">Stripping</span> (pengurutan manual)
+  ├── <span class="flow-val">Dry fertilization method</span>
+  ├── <span class="flow-val">Wet fertilization method</span>
+  └── <span class="flow-val">In vitro fertilization</span></div>
+  </div>
+
+  <div class="subsection" id="s1-2">
+    <div class="subsection-title">1.2 Siklus Reproduksi Ikan — Mekanisme HPG Axis</div>
+
+    <p>Ikan tidak bisa kawin begitu saja. Ada sistem hormonal kompleks bernama <strong>HPG Axis</strong> yang mengatur semuanya — dari otak hingga ke sel telur/sperma.</p>
+
+    <div class="hpg-diagram">
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:20px;">Diagram HPG Axis (Hypothalamus → Pituitary → Gonad)</div>
+      <div class="hpg-chain">
+        <div class="hpg-node h1">
+          <div class="node-title">🧠 HIPOTALAMUS</div>
+          <div class="node-sub">Pusat pengendali otak</div>
+          <span class="node-hormone">GnRH — Gonadotropin-Releasing Hormone</span>
+        </div>
+        <div class="hpg-arrow-down"></div>
+        <div class="hpg-node h2">
+          <div class="node-title">⚗️ KELENJAR PITUITARI (Hipofisa)</div>
+          <div class="node-sub">Kelenjar utama sistem endokrin</div>
+          <span class="node-hormone">GTH-I (FSH-like) &amp; GTH-II (LH-like)</span>
+        </div>
+        <div class="hpg-arrow-down"></div>
+        <div class="hpg-node h3">
+          <div class="node-title">🥚 GONAD (Ovarium / Testis)</div>
+          <div class="node-sub">Organ reproduksi penghasil gamet</div>
+          <span class="node-hormone">Estradiol-17β · Testosterone · Progesteron</span>
+        </div>
+        <div class="hpg-arrow-down"></div>
+        <div class="hpg-node" style="border-color:var(--accent);background:rgba(0,212,170,0.05);">
+          <div class="node-title" style="color:var(--accent)">🐣 HASIL AKHIR</div>
+          <div class="node-sub">Oosit Matang / Spermatozoa → Fertilisasi → Zigot → Embrio → <strong>LARVA</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-sub-title">Faktor Pemicu Reproduksi Alami</div>
+    <div class="info-box green">
+      <div class="box-title">🌿 Sinyal Alam yang Memicu Kawin</div>
+      <ul>
+        <li><strong>Fotoperiode:</strong> perubahan panjang hari — menstimulasi sekresi melatonin dari pineal gland</li>
+        <li><strong>Suhu air:</strong> penurunan/kenaikan suhu memicu GnRH release</li>
+        <li><strong>Curah hujan:</strong> perubahan salinitas dan kekeruhan memicu <em>spawning cue</em></li>
+        <li><strong>Ketersediaan pakan:</strong> status nutrisi memengaruhi kecepatan vitellogenesis</li>
+        <li><strong>Interaksi sosial:</strong> <em>pheromone</em> dari pasangan memicu HPG axis</li>
+      </ul>
+    </div>
+
+    <div class="info-box amber">
+      <div class="box-title">⚠️ Poin Penting</div>
+      <ul>
+        <li>Ikan tidak bisa dimanipulasi untuk memijah tanpa memahami HPG axis</li>
+        <li>Kegagalan pemijahan &gt;80% disebabkan oleh <strong>stres induk</strong> yang menekan GnRH</li>
+        <li>Setiap spesies memiliki <em>spawning cue</em> berbeda — tidak ada protokol universal</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subsection" id="s1-ref">
+    <div class="subsection-title">Referensi — Breeding</div>
+    <div class="ref-grid">
+      <div class="ref-card"><div class="ref-cat">FAO</div><p>FAO. (2009). <em>Reproductive biology and phylogeny of fishes</em>. FAO Fisheries Technical Paper No. 522</p></div>
+      <div class="ref-card"><div class="ref-cat">Jurnal</div><p>Mylonas, C.C. &amp; Zohar, Y. (2001). Use of GnRHa-delivery systems for the control of reproduction in fish. <em>Reviews in Fish Biology and Fisheries</em>, 10(4), 463–491</p></div>
+      <div class="ref-card"><div class="ref-cat">Buku</div><p>Bromage, N.R. &amp; Roberts, R.J. (Eds.). (1995). <em>Broodstock Management and Egg and Larval Quality</em>. Blackwell Science, Oxford</p></div>
+      <div class="ref-card"><div class="ref-cat">Universitas</div><p>IPB University. (2022). <em>Teknik Pembenihan Ikan</em>. Departemen Budidaya Perairan, Bogor</p></div>
+      <div class="ref-card"><div class="ref-cat">Kementerian</div><p>KKP-BRIN. (2022). <em>Protokol Pembenihan Ikan Unggul Nasional</em>. BRIN, Jakarta</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 2 -->
+<!-- ============================================================ -->
+<section class="section" id="bab2">
+  <div class="section-header">
+    <span class="section-num">BAB 02</span>
+    <h2 class="section-title">Broodstock <span class="highlight">—</span><br>Manajemen Induk</h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">2.1 Definisi &amp; Kriteria Broodstock</div>
+    <div class="def-card">
+      <div class="def-label">📖 Definisi</div>
+      <p><strong>Broodstock</strong> adalah kelompok induk ikan jantan dan betina yang dipelihara khusus dalam kondisi terkontrol untuk tujuan reproduksi, dengan standar genetik, kesehatan, dan fisiologis yang ketat guna menghasilkan keturunan berkualitas unggul.</p>
+    </div>
+    <div class="info-box blue"><div class="box-title">💡 Analoginya?</div><p>Broodstock itu seperti "pejantan dan betina unggul" di peternakan sapi — hanya yang terbaik yang boleh dipilih jadi indukan, karena sifat unggulnya akan menurun ke anak-anaknya.</p></div>
+    
+    <div class="sub-sub-title">Kriteria Broodstock Berkualitas</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kategori</th><th>Kriteria</th><th>Standar</th></tr></thead>
+        <tbody>
+          <tr><td>Performa Pertumbuhan</td><td>Bobot di atas rata-rata populasi</td><td><span class="badge badge-green">&gt;120% bobot rata-rata</span></td></tr>
+          <tr><td>Performa Pertumbuhan</td><td>SGR (Specific Growth Rate)</td><td>Tinggi dalam catatan historis</td></tr>
+          <tr><td>Performa Pertumbuhan</td><td>FCR (Feed Conversion Ratio)</td><td>Rendah (efisiensi pakan baik)</td></tr>
+          <tr><td>Kesehatan</td><td>Status patogen</td><td><span class="badge badge-green">SPF (Specific Pathogen Free)</span></td></tr>
+          <tr><td>Kesehatan</td><td>Morfologi</td><td>Tidak ada deformitas</td></tr>
+          <tr><td>Reproduksi (Betina)</td><td>Fertilization Rate</td><td><span class="badge badge-blue">&gt;80%</span></td></tr>
+          <tr><td>Reproduksi (Betina)</td><td>Hatching Rate</td><td><span class="badge badge-blue">&gt;70%</span></td></tr>
+          <tr><td>Reproduksi (Jantan)</td><td>Volume semen</td><td><span class="badge badge-amber">&gt;5 mL/kg BW</span></td></tr>
+          <tr><td>Reproduksi (Jantan)</td><td>Motilitas sperma</td><td><span class="badge badge-blue">&gt;70%</span></td></tr>
+          <tr><td>Reproduksi (Jantan)</td><td>Konsentrasi sperma</td><td><span class="badge badge-amber">&gt;10⁹ sel/mL</span></td></tr>
+          <tr><td>Genetik</td><td>Koefisien inbreeding (F)</td><td><span class="badge badge-green">&lt;0,05</span></td></tr>
+          <tr><td>Genetik</td><td>Heterozigositas rata-rata</td><td><span class="badge badge-green">&gt;0,5</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">2.2 Rasio Jantan-Betina &amp; Manajemen Populasi</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Spesies</th><th>Rasio ♂:♀</th><th>Alasan Biologis</th></tr></thead>
+        <tbody>
+          <tr><td>Ikan mas (<em>C. carpio</em>)</td><td><span class="badge badge-blue">2:1</span></td><td>Betina butuh stimulasi multi-jantan</td></tr>
+          <tr><td>Ikan nila (<em>O. niloticus</em>)</td><td><span class="badge badge-green">1:3</span></td><td>Satu jantan bisa membuahi banyak betina</td></tr>
+          <tr><td>Udang vaname (<em>L. vannamei</em>)</td><td><span class="badge badge-amber">1:1</span></td><td>Perkawinan monogami sementara</td></tr>
+          <tr><td>Lele (<em>Clarias sp.</em>)</td><td><span class="badge badge-amber">1:1</span></td><td>Pemijahan pasangan</td></tr>
+          <tr><td>Kerapu (<em>Epinephelus sp.</em>)</td><td><span class="badge badge-blue">1:5</span></td><td>Protogynous hermaphrodite — jantan dominan</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-sub-title">Program Rotasi Broodstock</div>
+    <div class="flow-block"><span class="flow-title">SIKLUS MANAJEMEN BROODSTOCK</span><span class="flow-key">Tahap 1</span> — Pembentukan koleksi (F0):
+  Seleksi dari alam atau sumber terpercaya
+  <span class="flow-arrow">↓</span> (minimal 50–100 individu per populasi)
+
+<span class="flow-key">Tahap 2</span> — Evaluasi performa (6–12 bulan):
+  Uji pertumbuhan, kesehatan, dan reproduksi
+  <span class="flow-arrow">↓</span> (eliminasi 30–40% yang tidak memenuhi standar)
+
+<span class="flow-key">Tahap 3</span> — Pemijahan selektif:
+  Matching berdasarkan data genetik (hindari inbreeding)
+  <span class="flow-arrow">↓</span> (produksi F1)
+
+<span class="flow-key">Tahap 4</span> — Evaluasi keturunan (progeny testing):
+  F1 dievaluasi performa pertumbuhannya <span class="flow-arrow">↓</span> (6–12 bulan)
+
+<span class="flow-key">Tahap 5</span> — Seleksi F1 terbaik sebagai broodstock baru:
+  F1 terpilih menggantikan F0 yang sudah tua
+  <span class="flow-arrow">↓</span> (rotasi setiap 2–3 generasi)
+
+<span class="flow-key">Tahap 6</span> — Penyegaran genetik:
+  Import individu baru dari populasi berbeda
+  <span class="flow-comment">(mencegah inbreeding depression)</span></div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">2.3 Nutrisi Broodstock</div>
+    <p>Broodstock butuh nutrisi khusus agar bisa menghasilkan telur dan sperma berkualitas tinggi. Bukan sekadar kenyang!</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nutrien</th><th>Fungsi Reproduksi</th><th>Kebutuhan Optimal</th></tr></thead>
+        <tbody>
+          <tr><td>Protein</td><td>Sintesis vitelogenin, sperma</td><td>40–45% (betina), 35–40% (jantan)</td></tr>
+          <tr><td>Asam lemak HUFA (DHA, EPA)</td><td>Kualitas membran oosit</td><td>2–3% dari pakan kering</td></tr>
+          <tr><td>Vitamin E (tokoferol)</td><td>Antioksidan oosit, fertilisasi</td><td>300–500 mg/kg pakan</td></tr>
+          <tr><td>Vitamin C (asam askorbat)</td><td>Sintesis kolagen cangkang telur</td><td>500–1000 mg/kg pakan</td></tr>
+          <tr><td>Karotenoid (astaxanthin)</td><td>Pigmentasi telur, antioksidan</td><td>50–100 mg/kg pakan</td></tr>
+          <tr><td>Inositol</td><td>Lipid transport di liver</td><td>500 mg/kg pakan</td></tr>
+          <tr><td>Zinc (Zn)</td><td>Spermatogenesis, motilitas sperma</td><td>30–50 mg/kg pakan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Referensi — Broodstock</div>
+    <div class="ref-grid">
+      <div class="ref-card"><div class="ref-cat">FAO</div><p>FAO. (2003). <em>Aquaculture development: Broodstock management and the control of fish reproduction</em>. FAO Technical Guidelines No. 5, Suppl. 3</p></div>
+      <div class="ref-card"><div class="ref-cat">Jurnal</div><p>Izquierdo, M.S., et al. (2001). Effect of broodstock nutrition on reproductive performance of fish. <em>Aquaculture</em>, 197(1–4), 25–42</p></div>
+      <div class="ref-card"><div class="ref-cat">Universitas</div><p>UNAIR. (2021). <em>Manajemen Induk Ikan dan Udang</em>. Fakultas Perikanan dan Kelautan, Surabaya</p></div>
+      <div class="ref-card"><div class="ref-cat">Kementerian</div><p>KKP. (2020). <em>Standar Nasional Indonesia (SNI) Induk Ikan Lele Unggul</em>. Badan Standardisasi Nasional, Jakarta</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 3 -->
+<!-- ============================================================ -->
+<section class="section" id="bab3">
+  <div class="section-header">
+    <span class="section-num">BAB 03</span>
+    <h2 class="section-title">Kematangan <span class="highlight">Gonad</span></h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">3.1 Oogenesis — Perkembangan Sel Telur</div>
+    <div class="info-box blue"><div class="box-title">💡 Apa itu Oogenesis?</div><p>Oogenesis adalah proses pembentukan sel telur (oosit) dari awal hingga matang siap dibuahi. Mirip seperti "memasak" sel telur dari bahan mentah hingga siap saji — ada beberapa tahap dan memerlukan kondisi yang tepat.</p></div>
+
+    <div class="sub-sub-title">Tahapan Oogenesis (berdasarkan histologi gonad)</div>
+    <div class="flow-block"><span class="flow-title">PERKEMBANGAN SEL TELUR</span><span class="flow-key">TAHAP I</span> — OOGONIUM
+  Sel germinal primordial, belum berdiferensiasi
+  Diameter: <span class="flow-val">10–20 μm</span>
+  Nukleus besar, sitoplasma sedikit
+  <span class="flow-arrow">↓</span> (mitosis berulang)
+
+<span class="flow-key">TAHAP II</span> — OOSIT PRIMER (Previtellogenic)
+  Pertumbuhan primer oosit dimulai
+  Diameter: <span class="flow-val">100–300 μm</span>
+  Nukleus besar, nukleolus multipel
+  Meiosis I dimulai dan tertahan di profase I
+  <span class="flow-arrow">↓</span> (stimulasi estradiol-17β dari sel granulosa)
+
+<span class="flow-key">TAHAP III</span> — OOSIT SEKUNDER (Vitellogenic) <span class="flow-comment">★ VITELLOGENESIS</span>
+  Deposisi kuning telur (yolk)
+  Diameter: <span class="flow-val">300–700 μm</span> (ikan tawar), hingga 1500 μm (laut)
+  Vitelogenin (protein dari hati) diangkut ke oosit
+  Zona radiata (cangkang telur) terbentuk
+  <span class="flow-arrow">↓</span> (stimulasi LH/GTH-II + DHP)
+
+<span class="flow-key">TAHAP IV</span> — OOSIT MATANG (Final Maturation)
+  GVBD (Germinal Vesicle Breakdown) — nukleus hancur
+  Meiosis II dimulai dan tertahan di metafase II
+  Diameter mencapai maksimum (spesifik per spesies)
+  <span class="flow-arrow">↓</span> (fertilisasi oleh spermatozoa)
+
+<span class="flow-ok">ZIGOT → EMBRIO → LARVA ✓</span></div>
+
+    <div class="sub-sub-title">Mekanisme Vitellogenesis</div>
+    <div class="flow-block"><span class="flow-title">PROSES PEMBENTUKAN KUNING TELUR (YOLK)</span>Estradiol-17β (dari ovarium)
+  <span class="flow-arrow">↓</span> (merangsang hati/liver)
+HATI mensintesis <span class="flow-key">VITELLOGENIN</span>
+(lipoprotein besar: ~500 kDa)
+  <span class="flow-arrow">↓</span> (disekresi ke darah)
+VITELLOGENIN dalam sirkulasi darah
+  <span class="flow-arrow">↓</span> (receptor-mediated endocytosis)
+OOSIT mengambil vitellogenin
+  <span class="flow-arrow">↓</span> (diproses menjadi)
+LIPOVITELLIN + PHOSVITIN
+(komponen utama kuning telur)
+  <span class="flow-arrow">↓</span> (akumulasi membentuk)
+<span class="flow-ok">YOLK GRANULE dalam oosit ✓</span></div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">3.2 Spermatogenesis — Perkembangan Sperma</div>
+    <div class="flow-block"><span class="flow-title">TAHAPAN SPERMATOGENESIS</span>SPERMATOGONIUM (sel induk)
+  <span class="flow-arrow">↓</span> (mitosis berulang — stimulasi FSH/GTH-I)
+SPERMATOSIT PRIMER
+  <span class="flow-arrow">↓</span> (meiosis I)
+SPERMATOSIT SEKUNDER
+  <span class="flow-arrow">↓</span> (meiosis II)
+SPERMATID (haploid, bulat)
+  <span class="flow-arrow">↓</span> (spermiogenesis: diferensiasi morfologi)
+<span class="flow-ok">SPERMATOZOA MATANG</span>
+  ├── <span class="flow-val">Kepala</span>: nukleus terkondensasi, akrosom
+  ├── <span class="flow-val">Midpiece</span>: mitokondria (sumber energi flagella)
+  └── <span class="flow-val">Ekor (flagella)</span>: untuk motilitas</div>
+
+    <div class="sub-sub-title">Parameter Kualitas Sperma</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Metode Pengukuran</th><th>Standar Kualitas</th></tr></thead>
+        <tbody>
+          <tr><td>Volume</td><td>Mikropipet</td><td><span class="badge badge-green">&gt;0,5 mL/kg BW</span></td></tr>
+          <tr><td>Konsentrasi</td><td>Hemositometer / NucleoCounter</td><td><span class="badge badge-blue">&gt;10⁹ sel/mL</span></td></tr>
+          <tr><td>Motilitas</td><td>Mikroskop + CASA</td><td><span class="badge badge-green">&gt;70% motil</span></td></tr>
+          <tr><td>Kecepatan (VCL)</td><td>CASA</td><td><span class="badge badge-amber">&gt;100 μm/detik</span></td></tr>
+          <tr><td>Morfologi normal</td><td>Pewarnaan Eosin-Nigrosin</td><td><span class="badge badge-green">&gt;90% normal</span></td></tr>
+          <tr><td>pH semen</td><td>pH meter</td><td>7,0–8,5</td></tr>
+          <tr><td>Aktivasi time</td><td>Stopwatch</td><td><span class="badge badge-blue">&gt;30 detik motil</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">3.3 Indeks Kematangan Gonad (IKG / GSI)</div>
+    <div class="formula"><span class="formula-label">Formula IKG (Gonadosomatic Index)</span>IKG (%) = (Berat Gonad / Berat Tubuh Total) × 100%</div>
+    <div class="info-box green">
+      <div class="box-title">📊 Interpretasi IKG</div>
+      <ul>
+        <li>IKG &lt;1% → gonad belum matang (immature)</li>
+        <li>IKG 1–5% → gonad berkembang (developing)</li>
+        <li>IKG 5–15% → gonad hampir matang (late developing)</li>
+        <li><strong>IKG &gt;15% → gonad matang penuh (ripe/gravid) ← siap dipijahkan ✓</strong></li>
+        <li>IKG menurun tiba-tiba → sudah memijah spontan (spent)</li>
+      </ul>
+    </div>
+
+    <div class="sub-sub-title">IKG Referensi per Spesies (Betina)</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Spesies</th><th>IKG Matang (%)</th><th>Diameter Oosit Matang</th></tr></thead>
+        <tbody>
+          <tr><td>Ikan mas (<em>C. carpio</em>)</td><td><span class="badge badge-green">15–25%</span></td><td>1,2–1,5 mm</td></tr>
+          <tr><td>Ikan nila (<em>O. niloticus</em>)</td><td><span class="badge badge-blue">5–12%</span></td><td>2,0–2,5 mm</td></tr>
+          <tr><td>Lele (<em>Clarias gariepinus</em>)</td><td><span class="badge badge-green">10–20%</span></td><td>1,0–1,3 mm</td></tr>
+          <tr><td>Udang vaname (<em>L. vannamei</em>)</td><td>—</td><td>Ovarium hijau kebiruan</td></tr>
+          <tr><td>Kerapu bebek (<em>C. altivelis</em>)</td><td><span class="badge badge-amber">3–8%</span></td><td>0,5–0,8 mm</td></tr>
+          <tr><td>Bandeng (<em>Chanos chanos</em>)</td><td><span class="badge badge-blue">8–15%</span></td><td>1,0–1,2 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 4 -->
+<!-- ============================================================ -->
+<section class="section" id="bab4">
+  <div class="section-header">
+    <span class="section-num">BAB 04</span>
+    <h2 class="section-title">Induksi <span class="highlight">Hormonal</span></h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">4.1 Konsep Dasar Induksi Hormonal</div>
+    <div class="def-card">
+      <div class="def-label">📖 Definisi</div>
+      <p><strong>Induksi hormonal</strong> adalah aplikasi eksogen hormon atau analog hormon ke dalam tubuh induk ikan untuk memicu, mempercepat, atau menyinkronkan proses kematangan akhir oosit (<em>final oocyte maturation</em>), ovulasi, dan spermiation yang tidak dapat terjadi secara alami dalam kondisi budidaya.</p>
+    </div>
+
+    <div class="sub-sub-title">Mengapa Induksi Diperlukan?</div>
+    <div class="compare-grid">
+      <div class="compare-card problem">
+        <h4>✗ Kondisi Budidaya (Masalah)</h4>
+        <ul>
+          <li>Cahaya buatan tidak teratur (bukan foto-periode alami)</li>
+          <li>Tidak ada pemicu musim (hujan/musim kawin)</li>
+          <li>Kolam terbatas → stres kronis</li>
+          <li>Pakan formulasi sering kurang DHA/EPA</li>
+          <li>Kepadatan tinggi = stres sosial</li>
+          <li>Tidak ada tekanan predator alami</li>
+        </ul>
+      </div>
+      <div class="compare-card solution">
+        <h4>✓ Solusi Induksi Hormonal</h4>
+        <ul>
+          <li>GnRH endogen tidak cukup untuk trigger ovulasi</li>
+          <li>Hormon eksogen "memaksa" proses reproduksi</li>
+          <li>Sinkronisasi massal — banyak induk sekaligus</li>
+          <li>Produksi benih bisa sepanjang tahun</li>
+          <li>Kontrol waktu ovulasi sangat presisi</li>
+          <li>Hasil lebih terprediksi dan efisien</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">4.2 Jenis-Jenis Hormon Induksi</div>
+
+    <div class="sub-sub-title">A. GnRHa (GnRH Analogue) — Generasi Terbaru</div>
+    <div class="flow-block"><span class="flow-title">MEKANISME KERJA GnRHa</span>GnRHa (disuntik) → berikatan dengan reseptor GnRH di pituitari
+  <span class="flow-arrow">↓</span>
+Stimulasi sekresi <span class="flow-key">LH</span> (Luteinizing Hormone) endogen
+  <span class="flow-arrow">↓</span>
+LH berikatan dengan reseptor di granulosa &amp; teka sel ovarium
+  <span class="flow-arrow">↓</span>
+Produksi <span class="flow-key">DHP</span> (17α,20β-dihydroxyprogesterone) — Maturation Inducing Steroid
+  <span class="flow-arrow">↓</span>
+DHP berikatan dengan reseptor membran oosit
+  <span class="flow-arrow">↓</span>
+Aktivasi <span class="flow-val">MPF</span> (Maturation Promoting Factor = Cdk1/Cyclin B)
+  <span class="flow-arrow">↓</span>
+<span class="flow-key">GVBD</span> (Germinal Vesicle Breakdown) — OOSIT MATANG
+  <span class="flow-arrow">↓</span>
+<span class="flow-ok">OVULASI (kontraksi otot polos folikel) ✓</span></div>
+
+    <div class="tags">
+      <span class="tag">🔵 Ovaprim — paling umum di Asia</span>
+      <span class="tag">🔵 Ovulin (GnRHa salmon)</span>
+      <span class="tag">🔵 Supergestran</span>
+      <span class="tag">🔵 Lutrelef</span>
+    </div>
+
+    <div class="sub-sub-title">B. hCG (Human Chorionic Gonadotropin)</div>
+    <div class="info-box amber">
+      <div class="box-title">🔬 Asal-usul hCG</div>
+      <p>hCG diproduksi oleh plasenta manusia selama kehamilan. Uniknya, ini juga bekerja pada ikan karena subunit αnya homolog dengan GTH-II (hormon gonadotropin) ikan. Tersedia sebagai <strong>Chorulon®</strong> dan <strong>Pregnyl®</strong>.</p>
+    </div>
+    <div class="flow-block"><span class="flow-title">MEKANISME hCG — BYPASS PITUITARI</span>hCG (disuntik) → berikatan langsung dengan reseptor LH di ovarium/testis
+  <span class="flow-arrow">↓</span> <span class="flow-comment">(TANPA melalui pituitari — bypass langsung)</span>
+Stimulasi langsung steroidogenesis
+  <span class="flow-arrow">↓</span>
+DHP (betina) / 11-ketotestosteron (jantan) diproduksi
+  <span class="flow-arrow">↓</span>
+<span class="flow-ok">Final maturation dan ovulasi / spermiation ✓</span></div>
+
+    <div class="sub-sub-title">Perbandingan hCG vs GnRHa</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspek</th><th>hCG</th><th>GnRHa (Ovaprim)</th></tr></thead>
+        <tbody>
+          <tr><td>Target aksi</td><td>Langsung gonad</td><td>Melalui pituitari</td></tr>
+          <tr><td>Respons</td><td><span class="badge badge-amber">Lambat (24–72 jam)</span></td><td><span class="badge badge-green">Cepat (8–16 jam)</span></td></tr>
+          <tr><td>Risiko down-regulation</td><td><span class="badge" style="background:rgba(255,80,80,0.1);color:#ff6060;border:1px solid rgba(255,80,80,0.3)">Tinggi</span></td><td><span class="badge badge-green">Rendah</span></td></tr>
+          <tr><td>Harga</td><td>Lebih mahal</td><td>Lebih terjangkau</td></tr>
+          <tr><td>Efek samping</td><td>Antibodi anti-hCG</td><td>Minimal</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-sub-title">C. Hipofisasi (Crude Pituitary Extract / CPE)</div>
+    <div class="info-box amber">
+      <div class="box-title">⚠️ Metode Lama — Mulai Ditinggalkan</div>
+      <p>Hipofisasi menggunakan ekstrak kelenjar pituitari ikan donor (biasanya ikan mas). <strong>Kelemahan:</strong> variabilitas dosis antar batch, risiko transfer patogen, ketergantungan pada ikan donor, dan sudah mulai digantikan GnRHa yang lebih modern dan aman.</p>
+    </div>
+
+    <div class="sub-sub-title">Protokol Penyuntikan Dua Tahap (Paling Efektif)</div>
+    <div class="flow-block"><span class="flow-title">PROTOKOL INJEKSI DUA TAHAP</span><span class="flow-key">T = 0 JAM → DOSIS PRIMER</span> (1/3 dosis total)
+  Tujuan: "priming" — membangunkan sistem hormonal
+  Waktu: 12–24 jam sebelum dosis kedua | Metode: IP injection
+  <span class="flow-arrow">↓</span> (interval 12–24 jam)
+
+<span class="flow-key">T = 12–24 JAM → DOSIS SEKUNDER</span> (2/3 dosis total — RESOLVING DOSE)
+  Tujuan: trigger ovulasi/spermiation
+  Waktu: malam hari (ovulasi terjadi 8–16 jam kemudian)
+  Metode: IP atau IM injection
+  <span class="flow-arrow">↓</span> (8–16 jam kemudian)
+
+<span class="flow-ok">CEK KEMATANGAN: Kanulasi / stripping test</span>
+→ Oosit keluar dengan lembut = siap distripping ✓</div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 5 -->
+<!-- ============================================================ -->
+<section class="section" id="bab5">
+  <div class="section-header">
+    <span class="section-num">BAB 05</span>
+    <h2 class="section-title">Ovaprim <span class="highlight">—</span><br>Hormon Andalan Pembenihan</h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">5.1 Komposisi &amp; Formulasi Ovaprim</div>
+    <div class="tree-box"><span class="tree-root">OVAPRIM (Syndel International, Kanada)</span>
+│
+├── <span class="tree-leaf">GnRHa: D-Arg⁶, Pro⁹-NEt-mGnRH (salmon GnRH analogue)</span>
+│   Konsentrasi: <span class="tree-special">20 μg/mL</span>
+│   Fungsi: stimulasi sekresi LH dari pituitari
+│
+└── <span class="tree-leaf">Domperidone (DA2 antagonist)</span>
+    Konsentrasi: <span class="tree-special">10 mg/mL</span>
+    Fungsi: memblokir dopamin (inhibitor alami GnRH)
+    → Sinergi: menghilangkan "rem dopaminergik" + gas "akselerator GnRHa"</div>
+
+    <div class="sub-sub-title">Mengapa Perlu Antidopamin (Domperidone)?</div>
+    <div class="flow-block"><span class="flow-title">LOGIKA KERJA OVAPRIM</span><span class="flow-ok">NORMAL (tanpa stres):</span>
+GnRH → pituitari → LH release → ovulasi ✓
+
+<span class="flow-fail">DALAM KONDISI BUDIDAYA (stres):</span>
+GnRH → pituitari
+           ↑ <span class="flow-key">DOPAMIN</span> (inhibitor kuat)
+Dopamin memblokir sekresi LH → ovulasi <span class="flow-fail">GAGAL ✗</span>
+
+<span class="flow-ok">SOLUSI OVAPRIM:</span>
+GnRHa + Domperidone (blok dopamin)
+→ Dopamin tidak bisa menghambat
+→ LH tersekresi normal
+→ <span class="flow-ok">Ovulasi berhasil ✓</span></div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">5.2 Dosis &amp; Protokol Ovaprim</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Spesies</th><th>Dosis Betina</th><th>Dosis Jantan</th><th>Waktu Ovulasi</th></tr></thead>
+        <tbody>
+          <tr><td>Ikan mas (<em>C. carpio</em>)</td><td>0,5 mL/kg</td><td>0,2 mL/kg</td><td><span class="badge badge-green">8–12 jam</span></td></tr>
+          <tr><td>Ikan nila (<em>O. niloticus</em>)</td><td>0,5 mL/kg</td><td>0,3 mL/kg</td><td><span class="badge badge-blue">10–14 jam</span></td></tr>
+          <tr><td>Lele (<em>Clarias sp.</em>)</td><td>0,6 mL/kg</td><td>0,3 mL/kg</td><td><span class="badge badge-green">6–10 jam</span></td></tr>
+          <tr><td>Patin (<em>Pangasius sp.</em>)</td><td>0,5 mL/kg</td><td>0,3 mL/kg</td><td><span class="badge badge-blue">8–12 jam</span></td></tr>
+          <tr><td>Kerapu (<em>Epinephelus sp.</em>)</td><td>0,3 mL/kg</td><td>0,15 mL/kg</td><td><span class="badge badge-amber">12–18 jam</span></td></tr>
+          <tr><td>Bawal bintang</td><td>0,4 mL/kg</td><td>0,2 mL/kg</td><td><span class="badge badge-blue">10–14 jam</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-sub-title">5.3 Fertilisasi Buatan Pasca Ovaprim — Dry Method</div>
+    <div class="flow-block"><span class="flow-title">PROTOKOL FERTILISASI KERING (DRY METHOD)</span>1. Stripping telur ke dalam mangkuk bersih dan <span class="flow-key">KERING</span>
+2. Stripping sperma langsung ke telur
+3. Aduk perlahan <span class="flow-val">30–60 detik</span> dengan bulu ayam/spatula
+4. Tambahkan air tawar (aktivasi sperma — 30–60 detik motil)
+5. Bilas telur 2–3× dengan air bersih (hilangkan sperma berlebih)
+6. Inkubasi telur dalam corong inkubasi (dengan aliran air)</div>
+
+    <div class="formula"><span class="formula-label">Formula Fertilization Rate (FR)</span>FR = (Jumlah Telur Terbuahi / Total Telur) × 100%
+
+FR > 80%  → Excellent  ✓✓
+FR 60–80% → Good       ✓
+FR 40–60% → Fair       — evaluasi kualitas sperma/telur
+FR < 40%  → Poor       — cek waktu ovulasi, kualitas induk</div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 6 -->
+<!-- ============================================================ -->
+<section class="section" id="bab6">
+  <div class="section-header">
+    <span class="section-num">BAB 06</span>
+    <h2 class="section-title">hCG <span class="highlight">—</span><br>Human Chorionic Gonadotropin</h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">6.1 Biokimia hCG</div>
+    <div class="tree-box"><span class="tree-root">hCG = Glikoprotein heterodimer</span>
+│
+├── <span class="tree-leaf">Subunit α (92 asam amino):</span>
+│   - Identik dengan LH, FSH, TSH manusia
+│   - Homolog dengan GTH ikan (<span class="tree-special">65–70% homologi</span>)
+│   - Menentukan ikatan dengan reseptor
+│
+└── <span class="tree-leaf">Subunit β (145 asam amino):</span>
+    - Unik untuk hCG
+    - Menentukan spesifisitas biologis
+    - Berat molekul total: <span class="tree-special">~36 kDa</span></div>
+
+    <div class="info-box green">
+      <div class="box-title">🔬 Mengapa hCG Bekerja pada Ikan?</div>
+      <ul>
+        <li>Afinitas tinggi terhadap reseptor LH (GTH-II) pada sel granulosa ikan</li>
+        <li>Menstimulasi produksi DHP (Maturation Inducing Steroid) secara langsung</li>
+        <li>Tidak memerlukan pituitari sebagai mediator (bypass HPG axis)</li>
+        <li>Waktu paruh dalam sirkulasi ikan: 12–24 jam</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">6.2 Dosis Standar hCG</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Spesies</th><th>Dosis Betina (IU/kg)</th><th>Dosis Jantan (IU/kg)</th></tr></thead>
+        <tbody>
+          <tr><td>Ikan mas</td><td>500–1000 IU</td><td>250–500 IU</td></tr>
+          <tr><td>Ikan nila</td><td>500–700 IU</td><td>300–500 IU</td></tr>
+          <tr><td>Lele</td><td>750–1500 IU</td><td>500–750 IU</td></tr>
+          <tr><td>Patin</td><td>500–1000 IU</td><td>300–500 IU</td></tr>
+          <tr><td>Baung</td><td>800–1200 IU</td><td>400–600 IU</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box amber">
+      <div class="box-title">⚠️ Keterbatasan hCG</div>
+      <ul>
+        <li>Penggunaan berulang → produksi antibodi anti-hCG → <strong>resistensi</strong></li>
+        <li>Tidak efektif pada spesies yang pituitarinya sangat bergantung dopamin</li>
+        <li>Biaya lebih tinggi dibanding Ovaprim</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 7 -->
+<!-- ============================================================ -->
+<section class="section" id="bab7">
+  <div class="section-header">
+    <span class="section-num">BAB 07</span>
+    <h2 class="section-title">Genetika Ikan &amp; <span class="highlight">Seleksi Induk</span></h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">7.1 Dasar Genetika Populasi Ikan</div>
+
+    <div class="sub-sub-title">Heterozigositas (H)</div>
+    <div class="formula"><span class="formula-label">Rumus Heterozigositas</span>H = 1 - Σ(frekuensi alel)²
+
+H > 0,5 → Keragaman genetik TINGGI   (BAIK untuk budidaya) ✓
+H < 0,3 → Keragaman genetik RENDAH  (inbreeding depression) ✗</div>
+    <div class="info-box green">
+      <div class="box-title">📊 Implikasi Heterozigositas</div>
+      <ul>
+        <li><strong>H tinggi</strong> → adaptabilitas tinggi terhadap lingkungan baru</li>
+        <li><strong>H tinggi</strong> → performa reproduksi lebih baik</li>
+        <li><strong>H rendah</strong> → rentan penyakit, deformitas, fertilitas menurun</li>
+      </ul>
+    </div>
+
+    <div class="sub-sub-title">Koefisien Inbreeding (F)</div>
+    <div class="formula"><span class="formula-label">Pengertian Inbreeding</span>F = probabilitas kedua alel pada satu lokus IDENTIK BY DESCENT
+
+F = 0    → tidak ada inbreeding (outbreeding)
+F = 0,25 → perkawinan saudara kandung (full-sib mating)
+F = 0,5  → perkawinan induk-anak</div>
+    <div class="info-box red">
+      <div class="box-title">🚨 Bahaya Inbreeding Depression</div>
+      <ul>
+        <li>Pertumbuhan menurun <strong>5–15% per 10% peningkatan F</strong></li>
+        <li>Fertilitas menurun hingga <strong>30–50%</strong></li>
+        <li>Resistensi penyakit menurun signifikan</li>
+      </ul>
+    </div>
+
+    <div class="sub-sub-title">Heritabilitas (h²)</div>
+    <div class="formula"><span class="formula-label">Rumus Heritabilitas</span>h² = Variansi Aditif Genetik / Variansi Fenotipe Total
+h² = Va / Vp
+
+h² = 0,1–0,2 → rendah  (lingkungan dominan) — seleksi sulit
+h² = 0,2–0,4 → sedang  (seleksi efektif)
+h² > 0,4     → tinggi  (genetik dominan) — seleksi sangat efektif
+
+Contoh heritabilitas laju pertumbuhan:
+- Ikan nila GIFT : h² = 0,28–0,35 (sedang-tinggi) ✓
+- Salmon Atlantik: h² = 0,15–0,25
+- Udang vaname  : h² = 0,10–0,25</div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">7.2 Program Seleksi Induk</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metode Seleksi</th><th>Prinsip</th><th>Keunggulan</th><th>Keterbatasan</th><th>Contoh</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Mass Selection</strong></td><td>Pilih individu fenotipe terbaik</td><td>Sederhana, murah</td><td>Tidak hitung breeding value</td><td>Lele Sangkuriang</td></tr>
+          <tr><td><strong>Family Selection</strong></td><td>Pilih famili terbaik</td><td>Efektif untuk h² rendah-sedang</td><td>Perlu manajemen silsilah</td><td>Program GIFT (Nila)</td></tr>
+          <tr><td><strong>Within-Family Selection</strong></td><td>Pilih individu terbaik dalam famili</td><td>Gabungan family + individual</td><td>Lebih kompleks</td><td>Salmon budidaya</td></tr>
+          <tr><td><strong>Genomic Selection</strong></td><td>SNP marker seluruh genom</td><td>Kemajuan 2–3× lebih cepat</td><td>Biaya tinggi, perlu lab genomik</td><td>AquaGen Salmon, GIFT Nila</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box blue">
+      <div class="box-title">🧬 Genomic Selection — Teknologi Terkini</div>
+      <ul>
+        <li>Genotyping ribuan SNP per individu</li>
+        <li>Prediksi nilai pemuliaan genomik (GEBV) dengan GBLUP / Bayesian</li>
+        <li>Seleksi bisa dilakukan <strong>sebelum fenotipe muncul</strong> (pada benih muda!)</li>
+        <li>Implementasi: Salmon Atlantik (AquaGen, Mowi), Udang vaname (SIS), Nila GIFT (WorldFish Center)</li>
+        <li>Status Indonesia: BRIN sedang kembangkan panel SNP ikan lele dan nila</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 8 -->
+<!-- ============================================================ -->
+<section class="section" id="bab8">
+  <div class="section-header">
+    <span class="section-num">BAB 08</span>
+    <h2 class="section-title">Manipulasi Kromosom <span class="highlight">—</span><br>Gynogenesis, Androgenesis &amp; Poliploidisasi</h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">8.1 Gynogenesis</div>
+    <div class="def-card">
+      <div class="def-label">📖 Definisi</div>
+      <p><strong>Gynogenesis</strong> adalah perkembangan embrio yang hanya menggunakan materi genetik induk betina, tanpa kontribusi genetik dari sperma. Sperma digunakan untuk memicu aktivasi telur tetapi DNA-nya diinaktivasi terlebih dahulu (iradiasi UV).</p>
+    </div>
+    <div class="info-box blue"><div class="box-title">💡 Analoginya?</div><p>Bayangkan sperma hanya berfungsi sebagai "kunci" untuk membuka pintu (mengaktifkan telur), tapi isi tas bawaan sperma (DNA) sudah dikosongkan. Hasilnya, bayi hanya punya materi genetik dari ibu!</p></div>
+
+    <div class="flow-block"><span class="flow-title">GYNOGENESIS MITOTIK (Diploid Gynogen)</span>Telur matang (n kromosom)
+  <span class="flow-arrow">↓</span> + sperma iradiasi UV (DNA rusak, tidak bisa bereplikasi)
+Aktivasi telur oleh sperma (tanpa kontribusi genetik)
+  <span class="flow-arrow">↓</span> Pembelahan meiosis II selesai → telur haploid
+Kejutan tekanan/suhu untuk MENCEGAH POLAR BODY II keluar
+  <span class="flow-arrow">↓</span> Kromosom ibu dipertahankan SEPENUHNYA
+<span class="flow-ok">GYNOGEN DIPLOID (2n) — 100% genetik ibu ✓</span>
+  <span class="flow-arrow">↓</span> (tumbuh menjadi individu dewasa — BETINA semua pada ikan XX/XY)</div>
+
+    <div class="sub-sub-title">Manfaat Gynogenesis</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tujuan</th><th>Penjelasan</th></tr></thead>
+        <tbody>
+          <tr><td>Produksi betina 100%</td><td>Ikan XX menghasilkan XX betina semua — cocok untuk spesies yang betina lebih bernilai ekonomi</td></tr>
+          <tr><td>Clonal lines</td><td>Produksi individu identik genetik (seperti klon) untuk penelitian</td></tr>
+          <tr><td>Ungkap gen letal resesif</td><td>Homozigot mengekspresikan gen tersembunyi dalam populasi</td></tr>
+          <tr><td>Mapping genetik</td><td>Alat penelitian genetika dasar yang sangat berguna</td></tr>
+          <tr><td>Industri ikan hias</td><td>Warna konsisten dan morfologi seragam yang lebih menarik</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-sub-title">Parameter Kejutan untuk Gynogenesis</div>
+    <div class="info-box green">
+      <div class="box-title">⚡ Metode Kejutan (Shock)</div>
+      <ul>
+        <li><strong>Pressure shock:</strong> 250 atm × 5 menit pada t+10 menit post fertilisasi</li>
+        <li><strong>Cold shock:</strong> 0–2°C × 30 menit</li>
+        <li><strong>Heat shock:</strong> 40–42°C × 2 menit</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">8.2 Androgenesis</div>
+    <div class="def-card">
+      <div class="def-label">📖 Definisi</div>
+      <p><strong>Androgenesis</strong> adalah kebalikan gynogenesis — embrio berkembang hanya menggunakan materi genetik dari sperma (induk jantan), tanpa kontribusi genetik dari telur.</p>
+    </div>
+    <div class="flow-block"><span class="flow-title">MEKANISME ANDROGENESIS</span>Telur matang
+  <span class="flow-arrow">↓</span> + iradiasi UV/gamma (DNA telur rusak sepenuhnya)
+Sperma normal masuk, membuahi telur
+  <span class="flow-arrow">↓</span> Kejutan tekanan mendorong diploidisasi sperma
+     (sperma haploid → diuploid menjadi diploid)
+<span class="flow-ok">ANDROGEN DIPLOID (2n) — 100% genetik ayah ✓</span></div>
+
+    <div class="sub-sub-title">Aplikasi YY Supermale dalam Akuakultur Nila</div>
+    <div class="flow-block"><span class="flow-title">MENGAPA YY SUPERMALE?</span><span class="flow-comment">Normal:</span>
+♂ (XY) × ♀ (XX) → 50% ♂ (XY) + 50% ♀ (XX)
+<span class="flow-fail">Masalah: Betina nila tumbuh lambat, kawin liar → ukuran tidak seragam</span>
+
+<span class="flow-ok">Solusi YY Supermale:</span>
+1. Produksi YY supermale melalui androgenesis atau sex reversal
+2. ♂ (YY) × ♀ (XX) → <span class="flow-key">100% ♂ (XY)</span> → semua jantan tumbuh cepat
+3. Produktivitas meningkat <span class="flow-ok">15–30%</span> vs populasi campuran</div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">8.3 Triploidisasi — Ikan Steril untuk Produksi</div>
+    <div class="def-card">
+      <div class="def-label">📖 Definisi</div>
+      <p><strong>Triploidisasi</strong> adalah produksi individu dengan 3 set kromosom (3n) dibanding 2 set normal (2n). Hasilnya: ikan steril karena kromosom tidak bisa berpasangan saat meiosis. Energi yang biasanya terpakai untuk gonad dialihkan ke pertumbuhan daging!</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metode Kejutan</th><th>Parameter</th><th>Waktu Terbaik</th></tr></thead>
+        <tbody>
+          <tr><td>Pressure shock</td><td>500–700 atm × 5 menit</td><td>5–8 menit post fertilisasi</td></tr>
+          <tr><td>Cold shock</td><td>0–4°C × 20–40 menit</td><td>10–15 menit post fertilisasi</td></tr>
+          <tr><td>Heat shock</td><td>26–32°C × 2 menit</td><td>5–10 menit post fertilisasi</td></tr>
+          <tr><td>Hydrostatic pressure</td><td>8000–10000 psi</td><td>5–10 menit post fertilisasi</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box green">
+      <div class="box-title">🏆 Keunggulan Triploid dalam Akuakultur</div>
+      <ul>
+        <li><strong>Pertumbuhan lebih cepat:</strong> energi tidak terbuang untuk gonad → bobot 10–20% lebih tinggi</li>
+        <li><strong>Steril:</strong> tidak ada pemijahan liar → tidak mencemari populasi alam</li>
+        <li><strong>Kualitas daging lebih baik:</strong> tidak ada perubahan saat musim kawin</li>
+        <li><strong>Aman untuk introduksi:</strong> tidak bisa bereproduksi di alam liar</li>
+        <li><strong>Contoh sukses:</strong> 95% produksi salmon Skotlandia adalah triploid; tiram triploid dominan di Eropa</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 9 -->
+<!-- ============================================================ -->
+<section class="section" id="bab9">
+  <div class="section-header">
+    <span class="section-num">BAB 09</span>
+    <h2 class="section-title">Manajemen <span class="highlight">Telur</span></h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">9.1 Biologi Telur Ikan — Klasifikasi</div>
+    <div class="tree-box"><span class="tree-root">KLASIFIKASI TELUR IKAN</span>
+│
+├── <span class="tree-leaf">BERDASARKAN DENSITAS:</span>
+│   ├── <span class="tree-special">Telur pelagis (melayang)</span>: kerapu, bandeng, ikan laut
+│   │   → Mengandung globul lemak untuk buoyancy
+│   │   → Butuh inkubasi dalam air mengalir/sirkulasi
+│   └── <span class="tree-special">Telur demersal (tenggelam)</span>: nila, lele, mas, salmon
+│       → Lebih berat dari air, menempel di substrat
+│       → Inkubasi dalam corong/jar dengan aerasi bawah
+│
+├── <span class="tree-leaf">BERDASARKAN FERTILISASI:</span>
+│   ├── Ovipar: telur dibuahi di luar tubuh (mayoritas ikan)
+│   ├── Ovovivipar: telur dibuahi, berkembang dalam tubuh induk
+│   │   tanpa koneksi plasenta (hiu, pari, guppy)
+│   └── Vivipar: embrio berkembang dengan koneksi plasenta
+│
+└── <span class="tree-leaf">BERDASARKAN CANGKANG:</span>
+    ├── Soft egg: ikan mas, nila — rentan kerusakan mekanis
+    └── Hard/chorionated egg: salmon, trout — zona radiata tebal</div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">9.2 Inkubasi Telur</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Parameter</th><th>Fungsi</th><th>Nilai Optimal</th></tr></thead>
+        <tbody>
+          <tr><td>DO (Oksigen Terlarut)</td><td>Respirasi embrio</td><td><span class="badge badge-green">&gt;6 mg/L (&gt;7 untuk pelagis)</span></td></tr>
+          <tr><td>Suhu</td><td>Kecepatan perkembangan embrio</td><td>Spesifik per spesies (±1°C)</td></tr>
+          <tr><td>Aliran air</td><td>Oksigenasi + buang telur mati</td><td>0,5–2 L/menit/1000 telur</td></tr>
+          <tr><td>Cahaya</td><td>Kebanyakan telur sensitif cahaya</td><td><span class="badge badge-amber">Redup atau gelap</span></td></tr>
+          <tr><td>pH</td><td>Stabilitas korion</td><td>7,0–8,5</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="formula"><span class="formula-label">Konsep Thermal Sum (Degree-Days)</span>Total waktu inkubasi (degree-days) = Suhu (°C) × Waktu (hari)
+
+Contoh:
+- Salmon: 500 degree-days → Pada 10°C: 50 hari | Pada 14°C: 35 hari
+- Ikan mas: 60 degree-days → Pada 28°C: ~2 hari
+- Lele: 24 degree-days → Pada 28°C: ~20 jam</div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">9.3 Corong Inkubasi (McDonald Jar)</div>
+    <div class="flow-block"><span class="flow-title">PRINSIP KERJA CORONG INKUBASI</span>AIR BERSIH MASUK (dari bawah, tekanan rendah)
+  <span class="flow-arrow">↓</span>
+Aliran air ke atas membuat telur TERADUK PERLAHAN
+  <span class="flow-arrow">↓</span> (mencegah anoksik pada satu sisi telur)
+TELUR YANG MATI (opaque/putih) mengambang ke atas
+  <span class="flow-arrow">↓</span> (dibuang dengan siphon)
+TELUR FERTIL (transparan) berputar dalam kolom air
+  <span class="flow-arrow">↓</span> (menetas dalam 24–72 jam)
+<span class="flow-ok">LARVA keluar melalui overflow ke bak larva ✓</span></div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">9.4 Perlakuan Anti-Jamur pada Telur</div>
+    <div class="info-box amber">
+      <div class="box-title">⚠️ Masalah: Saprolegnia sp.</div>
+      <p>Telur yang mati menjadi substrat pertumbuhan jamur air <em>Saprolegnia sp.</em> (sebenarnya oomycete, bukan jamur sejati). Kalau tidak ditangani, dapat menyebar ke telur fertil dan membunuh seluruh batch inkubasi.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Treatment</th><th>Dosis &amp; Durasi</th><th>Catatan</th></tr></thead>
+        <tbody>
+          <tr><td>Formalin</td><td>100–200 ppm × 15–30 menit (tiap 12 jam)</td><td>Efektif, tapi toksik jika overdosis</td></tr>
+          <tr><td>Hydrogen Peroxide (H₂O₂)</td><td>500–1000 ppm × 15 menit</td><td><span class="badge badge-green">FDA approved</span> untuk salmon &amp; trout, tanpa residu</td></tr>
+          <tr><td>NaCl (larutan garam)</td><td>2–3% × 5–10 menit</td><td>Murah, aman, efektivitas moderat</td></tr>
+          <tr><td>UV sterilisasi</td><td>Air inkubasi disterilisasi UV</td><td>Pencegahan primer, ideal dikombinasikan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- BAB 10 -->
+<!-- ============================================================ -->
+<section class="section" id="bab10">
+  <div class="section-header">
+    <span class="section-num">BAB 10</span>
+    <h2 class="section-title">Manajemen <span class="highlight">Larva</span></h2>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">10.1 Tahapan Perkembangan Larva</div>
+    <div class="flow-block"><span class="flow-title">TERMINOLOGI LARVAL DEVELOPMENT</span>TELUR MENETAS
+  <span class="flow-arrow">↓</span>
+<span class="flow-key">PRE-LARVA / ALEVIN</span> (0–3 hari post hatch / dph)
+│ Yolk sac masih penuh
+│ Belum bisa makan eksogen
+│ Organ belum sempurna
+  <span class="flow-arrow">↓</span> (yolk sac habis)
+<span class="flow-key">POST-LARVA / LARVA</span> (3–30 dph, tergantung spesies)
+│ Mulai makan eksogen (first feeding)
+│ Organ pencernaan berkembang
+│ <span class="flow-fail">CRITICAL PERIOD ← ⚠️ BERBAHAYA!</span>
+  <span class="flow-arrow">↓</span> (organ lengkap, sisik mulai tumbuh)
+<span class="flow-key">JUVENIL</span> (30+ dph)
+│ Morfologi mendekati ikan dewasa
+│ Sistem pencernaan fungsional penuh
+│ Dapat diberi pakan formulasi
+  <span class="flow-arrow">↓</span> (mencapai ukuran tertentu)
+<span class="flow-ok">FINGERLING → BENIH SIAP TEBAR ✓</span></div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">10.2 Yolk Sac (Kantung Kuning Telur)</div>
+    <div class="tree-box"><span class="tree-root">KOMPONEN YOLK SAC</span>
+│
+├── <span class="tree-leaf">LIPOVITELLIN (protein)</span>:
+│   - Sumber asam amino esensial
+│   - Disintesis dari vitellogenin induk
+│   - Proporsi: <span class="tree-special">20–30% dari total yolk</span>
+│
+├── <span class="tree-leaf">LIPID (lemak)</span>:
+│   - Terutama fosfolipid dan trigliserida
+│   - Sumber energi utama larva
+│   - DHA dan EPA penting untuk perkembangan otak dan mata
+│   - Proporsi: <span class="tree-special">20–40% dari total yolk</span>
+│
+├── <span class="tree-leaf">PHOSVITIN (fosfoprotein)</span>:
+│   - Reservoir fosfor untuk mineralisasi tulang
+│   - Mengikat mineral (Fe, Ca, Zn)
+│
+└── <span class="tree-leaf">AIR</span>: <span class="tree-special">70–80% dari total volume yolk sac</span></div>
+
+    <div class="sub-sub-title">Laju Penyerapan Yolk Sac per Spesies</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Spesies</th><th>Suhu</th><th>Durasi Yolk Sac</th></tr></thead>
+        <tbody>
+          <tr><td>Ikan mas</td><td>28°C</td><td><span class="badge badge-green">2–3 hari</span></td></tr>
+          <tr><td>Ikan lele</td><td>27°C</td><td><span class="badge badge-green">2–4 hari</span></td></tr>
+          <tr><td>Kerapu</td><td>28°C</td><td><span class="badge badge-blue">3–5 hari</span></td></tr>
+          <tr><td>Bandeng</td><td>28°C</td><td><span class="badge badge-green">2–3 hari</span></td></tr>
+          <tr><td>Salmon</td><td>10°C</td><td><span class="badge badge-amber">30–45 hari</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">10.3 Critical Period (Periode Kritis)</div>
+    <div class="def-card" style="border-left-color: #ff6060;">
+      <div class="def-label" style="color:#ff6060">🚨 Definisi Critical Period</div>
+      <p><strong>Critical Period</strong> adalah jendela waktu spesifik dalam perkembangan larva yang dimulai tepat saat cadangan yolk sac habis, di mana larva <strong>HARUS</strong> menemukan dan mengonsumsi makanan eksogen pertamanya. Kegagalan menemukan makanan dalam periode ini menyebabkan kematian yang tidak dapat dipulihkan (<em>point of no return / irreversible starvation</em>).</p>
+    </div>
+
+    <div class="flow-block"><span class="flow-title">MEKANISME BIOLOGI CRITICAL PERIOD</span><span class="flow-key">YOLK SAC HABIS</span>
+  <span class="flow-arrow">↓</span>
+Larva mulai mobilisasi energi dari jaringan otot
+  <span class="flow-arrow">↓</span> (jika tidak ada makanan dalam 24–48 jam)
+Katabolisme protein otot untuk energi
+  <span class="flow-arrow">↓</span> (lipid otak mulai dikonsumsi)
+Penurunan kapasitas berenang (larva tidak kuat mencari makan)
+  <span class="flow-arrow">↓</span> (siklus negatif: tidak bisa makan → semakin lemah)
+<span class="flow-fail">IRREVERSIBLE STARVATION → KEMATIAN MASSAL ✗</span>
+
+Jika berhasil menemukan makanan:
+  <span class="flow-arrow">↓</span>
+Pencernaan eksogen mulai berfungsi
+  <span class="flow-arrow">↓</span>
+Sistem enzim digestif (protease, lipase, amilase) aktif
+  <span class="flow-arrow">↓</span>
+Transisi nutrisi: endogen → eksogen SELESAI
+<span class="flow-ok">→ LARVA SURVIVE ✓</span></div>
+
+    <div class="critical-warning">
+      <div class="critical-title">🚨 Tanda Visual Critical Period — Waspadai!</div>
+      <p>Perhatikan tanda-tanda ini pada larva Anda:</p>
+      <ul style="color:var(--text2); padding-left:20px; margin-top:10px; font-size:0.88rem;">
+        <li>Larva berenang mendekati permukaan (mencari makanan)</li>
+        <li>Perut terlihat kosong/cekung (visible dari luar)</li>
+        <li>Gerakan renang melemah meski masih di permukaan</li>
+        <li>Collapsi massal (kematian 50–90% dalam 12–24 jam jika tidak diberi pakan)</li>
+      </ul>
+      <div style="margin-top:16px; font-size:0.82rem; font-weight:700; color:#ff8060;">✅ Checklist Manajemen Critical Period:</div>
+      <ul class="checklist" id="checklist1">
+        <li onclick="toggleCheck(this)"><span class="check-icon">○</span> Rotifer / Artemia sudah disiapkan &amp; siap panen</li>
+        <li onclick="toggleCheck(this)"><span class="check-icon">○</span> Suhu air dijaga optimal (26–28°C ikan tropis)</li>
+        <li onclick="toggleCheck(this)"><span class="check-icon">○</span> DO &gt;6 mg/L — aerasi cukup</li>
+        <li onclick="toggleCheck(this)"><span class="check-icon">○</span> Cahaya terang 24 jam (bantu larva melihat pakan)</li>
+        <li onclick="toggleCheck(this)"><span class="check-icon">○</span> Flow air minimal (hemat energi larva)</li>
+        <li onclick="toggleCheck(this)"><span class="check-icon">○</span> Kepadatan pakan: 5–15 rotifer/mL atau 3–5 nauplius/mL</li>
+      </ul>
+    </div>
+
+    <div class="sub-sub-title">Pakan Larva Berdasarkan Tahap</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tahap</th><th>Rentang Waktu</th><th>Jenis Pakan</th><th>Dosis</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tahap 1 — First Feeding</strong></td><td>D3–D10</td><td>Fitoplankton (Nannochloropsis) + Rotifer (100–350 μm)</td><td>5–20 rotifer/mL</td></tr>
+          <tr><td><strong>Tahap 2 — Transisi</strong></td><td>D10–D20</td><td>Artemia nauplius (400–600 μm) + Rotifer enriched DHA/EPA</td><td>3–10 nauplius/mL</td></tr>
+          <tr><td><strong>Tahap 3 — Pengembangan</strong></td><td>D20–D30</td><td>Artemia meta + pakan formulasi mikro (weaning)</td><td>Bertahap</td></tr>
+          <tr><td><strong>Tahap 4 — Juvenil</strong></td><td>&gt;D30</td><td>Pakan formulasi mikro/mikropelet penuh (100–500 μm)</td><td>Sesuai bukaan mulut</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box green">
+      <div class="box-title">🌿 Mengapa Green Water (Nannochloropsis) Penting?</div>
+      <ul>
+        <li><strong>Visual contrast:</strong> larva lebih mudah melihat rotifer di latar hijau</li>
+        <li><strong>DHA/EPA:</strong> microalga mengandung asam lemak esensial</li>
+        <li><strong>pH buffer:</strong> fotosintesis alga menstabilkan pH air</li>
+        <li><strong>Probiotik alami:</strong> alga menghasilkan senyawa antibakteri</li>
+        <li><strong>Reduktor amonia:</strong> alga menyerap amonia dari metabolisme larva</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <div class="subsection-title">Referensi — Manajemen Larva</div>
+    <div class="ref-grid">
+      <div class="ref-card"><div class="ref-cat">FAO</div><p>FAO. (2004). <em>Larval fish nutrition: Practical aspects</em>. FAO Technical Paper No. 456, Rome</p></div>
+      <div class="ref-card"><div class="ref-cat">Jurnal</div><p>Hjort, J. (1914). Fluctuations in the great fisheries of northern Europe. <em>Rapports et Procès-Verbaux, CIEM</em>, 20, 1–228</p></div>
+      <div class="ref-card"><div class="ref-cat">Buku</div><p>Holt, G.J. (Ed.). (2011). <em>Larval Fish Nutrition</em>. Wiley-Blackwell, Oxford</p></div>
+      <div class="ref-card"><div class="ref-cat">Kementerian</div><p>KKP. (2021). <em>Protokol Pemeliharaan Larva Kerapu dan Bandeng</em>. BBRL Gondol, Bali</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================================================ -->
+<!-- RINGKASAN MASTER -->
+<!-- ============================================================ -->
+<section class="section" id="ringkasan">
+  <div class="section-header">
+    <span class="section-num">★ RINGKASAN</span>
+    <h2 class="section-title">Pohon Ilmu <span class="highlight">Pembenihan &amp; Pemuliaan</span></h2>
+  </div>
+
+  <div class="tree-box"><span class="tree-root">PEMBENIHAN &amp; PEMULIAAN BIOTA AIR</span>
+│
+├── <span class="tree-leaf">REPRODUKSI &amp; BREEDING</span>
+│   ├── HPG Axis (Hipotalamus → Pituitari → Gonad)
+│   ├── Siklus reproduksi (fotoperiode, suhu, nutrisi)
+│   └── Sistem pemijahan (alami, semi, buatan)
+│
+├── <span class="tree-leaf">BROODSTOCK MANAGEMENT</span>
+│   ├── Kriteria seleksi induk (pertumbuhan, reproduksi, genetik)
+│   ├── Rasio jantan-betina
+│   ├── Rotasi generasi
+│   └── Nutrisi reproduksi (DHA, Vit E, Vit C, karotenoid)
+│
+├── <span class="tree-leaf">KEMATANGAN GONAD</span>
+│   ├── Oogenesis (I → IV: previtellogenic → matang)
+│   ├── Vitellogenesis (liver → vitelogenin → yolk)
+│   ├── Spermatogenesis
+│   └── IKG (Indeks Kematangan Gonad)
+│
+├── <span class="tree-leaf">INDUKSI HORMONAL</span>
+│   ├── GnRHa (Ovaprim, Ovulin) — via pituitari
+│   ├── hCG — bypass pituitari langsung ke gonad
+│   └── Hipofisasi (CPE) — mulai ditinggalkan
+│
+├── <span class="tree-leaf">MANIPULASI KROMOSOM</span>
+│   ├── Gynogenesis (100% genetik ibu)
+│   ├── Androgenesis (100% genetik ayah + YY supermale)
+│   └── Poliploidisasi (3n steril, 4n untuk breeding)
+│
+├── <span class="tree-leaf">GENETIKA &amp; SELEKSI</span>
+│   ├── Heterozigositas &amp; koefisien inbreeding
+│   ├── Heritabilitas (h²)
+│   ├── Mass selection → Family selection → Genomic selection
+│   └── GIFT Programme (nila), AquaGen (salmon)
+│
+└── <span class="tree-leaf">MANAJEMEN BENIH</span>
+    ├── Manajemen Telur (inkubasi, anti-jamur)
+    ├── Yolk Sac (komposisi, laju penyerapan)
+    ├── Critical Period (point of no return)
+    └── Manajemen Larva (green water, rotifer, artemia)</div>
+
+  <div style="margin-top:40px;">
+    <div class="subsection-title">Master Referensi Akademik</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No</th><th>Kategori</th><th>Referensi Utama</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><span class="badge badge-green">FAO</span></td><td>SOFIA 2022; FAO Technical Papers: No. 387, 447, 456, 509, 522</td></tr>
+          <tr><td>2</td><td><span class="badge badge-blue">Jurnal</span></td><td>Aquaculture (Elsevier); ICES Journal; General &amp; Comparative Endocrinology; Genetics</td></tr>
+          <tr><td>3</td><td><span class="badge badge-amber">Buku</span></td><td>Bromage &amp; Roberts (1995); Falconer &amp; Mackay (1996); Avnimelech (2009); Holt (2011)</td></tr>
+          <tr><td>4</td><td><span class="badge badge-green">Universitas</span></td><td>IPB University; UNAIR; UNDIP; UGM; Wageningen UR; Auburn University</td></tr>
+          <tr><td>5</td><td><span class="badge badge-blue">Kementerian</span></td><td>KKP-DJPB; BRIN Pusat Riset Perikanan; BBRIL Gondol</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="text-align:center; padding:40px 0 20px; border-top:1px solid var(--border); color:var(--text3); font-size:0.78rem;">
+  <div style="font-family:'Playfair Display',serif; font-size:1rem; color:var(--accent); margin-bottom:8px;">🐟 Pembenihan &amp; Pemuliaan Biota Air</div>
+  <div>Platform Edukasi untuk Jihan · Dibuat dengan ❤️</div>
+</footer>
+
+</main>
+
+<!-- SCROLL TO TOP -->
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // Loading screen
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hide');
+    }, 3500);
+  });
+
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const winScroll = document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const pct = (winScroll / height) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    const btn = document.getElementById('scrollTop');
+    btn.classList.toggle('show', winScroll > 400);
+  });
+
+  // Theme toggle
+  function toggleTheme() {
+    const html = document.documentElement;
+    const btn = document.getElementById('themeBtn');
+    if (html.dataset.theme === 'dark') {
+      html.dataset.theme = 'light';
+      btn.textContent = '🌙 Mode Gelap';
+    } else {
+      html.dataset.theme = 'dark';
+      btn.textContent = '☀️ Mode Terang';
+    }
+  }
+
+  // Checklist
+  function toggleCheck(li) {
+    li.classList.toggle('checked');
+    li.querySelector('.check-icon').textContent = li.classList.contains('checked') ? '✓' : '○';
+  }
+</script>
+</body>
+</html>
